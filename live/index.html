@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoraLabs Live · لوحة التحليلات اللحظية</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#0b0817;--card:#140f29;--card2:#1c1538;--line:#2d2254;--txt:#f5f3ff;--mut:#a99ec9;--acc:#8b5cf6;--grn:#10b981;--amb:#f59e0b;--red:#ef4444;--sky:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#1d1142,#0b0817 55%);color:var(--txt);font:15px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.3px}
+.liveDot{display:inline-flex;align-items:center;gap:6px;background:#10b98122;color:#34d399;border:1px solid #10b98155;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.liveDot i{width:8px;height:8px;border-radius:50%;background:#10b981;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.3)}}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{background:var(--card2);border:1px solid var(--line);padding:8px 14px;border-radius:12px;cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--acc);background:#261b4d}
+.btn.primary{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#a78bfa;color:#fff}
+.btn.active{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#c4b5fd;color:#fff}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:8px 13px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+.pill:hover{border-color:var(--acc)}
+.pill.active{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-color:#c4b5fd;color:#fff}
+.pill b{background:#ffffff1a;padding:1px 7px;border-radius:999px;font-size:11px}
+.pill .on{background:#10b98133;color:#6ee7b7}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:10px 0 20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.kpi small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+.kpi strong{font-size:28px;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:#c4b5fd;margin-top:6px;display:block}
+.kpi.green strong{color:#34d399}
+.kpi.sky strong{color:#38bdf8}
+.kpi.amb strong{color:#fbbf24}
+.kpi.red strong{color:#f87171}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.adBars{display:grid;gap:11px}
+.adRow{display:grid;gap:5px}
+.adHead{display:flex;justify-content:space-between;font-size:13px}
+.bar{height:10px;background:#231a42;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.badge.win{background:#10b98126;color:#34d399;border:1px solid #10b98155}
+.badge.prod{background:#38bdf822;color:#7dd3fc}
+.badge.test{background:#f59e0b22;color:#fcd34d}
+.badge.new{background:#8b5cf633;color:#ddd6fe}
+.badge.quick{background:#ef444426;color:#fca5a5}
+.appsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:20px}
+.appCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:.15s;display:grid;gap:10px}
+.appCard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.appCard.zero{opacity:.72}
+.appTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.appName{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.appName span.ic{font-size:24px}
+.miniStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+.miniStats small{display:block;font-size:11px;color:var(--mut)}
+.miniStats b{font-size:15px}
+.metaRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.countryList{display:grid;gap:8px}
+.cRow{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--card2);border-radius:10px;font-size:13px}
+.feed{display:grid;gap:8px;max-height:460px;overflow-y:auto}
+.feedRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--card2);border-radius:12px;font-size:13px;border-right:3px solid var(--line)}
+.feedRow.online{border-right-color:#10b981}
+.feedRow.quick{border-right-color:#ef4444}
+.gate{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#21124c,#090613 70%);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.gateBox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;width:min(380px,100%);text-align:center;display:grid;gap:14px}
+.gateBox input{background:#0f0a21;border:1px solid var(--line);padding:12px 14px;border-radius:12px;text-align:center;font-size:16px}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(460px,95vw)}
+dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.form input,.form select{background:#0f0a21;border:1px solid var(--line);padding:10px;border-radius:10px;color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{color:var(--mut);text-align:center;padding:24px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+  <div class="gateBox">
+    <div style="font-size:40px">📊</div>
+    <h2 style="margin:0">VoraLabs Live</h2>
+    <p style="margin:0;color:var(--mut);font-size:13px">أدخل رمز الدخول الخاص بلوحة تحليلات ألعابك</p>
+    <input id="keyInput" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn primary" onclick="login()">دخول للوحة</button>
+    <small id="gateErr" style="color:#f87171"></small>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span style="font-size:28px">🚀</span>
+      <div>
+        <h1>VoraLabs Live</h1>
+        <small id="lastUp" style="color:var(--mut)">جارٍ الاتصال...</small>
+      </div>
+      <span class="liveDot"><i></i> مباشر</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn active" data-range="today" onclick="setRange('today',this)">اليوم</button>
+      <button class="btn" data-range="yesterday" onclick="setRange('yesterday',this)">أمس</button>
+      <button class="btn" data-range="7d" onclick="setRange('7d',this)">7 أيام</button>
+      <button class="btn" data-range="30d" onclick="setRange('30d',this)">30 يوم</button>
+      <button class="btn primary" onclick="openFinance()">💰 ربط AdMob / Ads</button>
+      <button class="btn" onclick="load()">↻ تحديث</button>
+    </div>
+  </header>
+
+  <div id="appPills" class="pills"></div>
+  <div id="kpis" class="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2><span>📺 مقارنة أنواع الإعلانات (أي إعلان أنجح؟)</span><span id="bestAdBadge" class="badge win">—</span></h2>
+      <div id="adBars" class="adBars"></div>
+      <div id="financeBox" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)"></div>
+    </div>
+    <div class="card">
+      <h2><span>🌍 أكثر البلدان نشاطاً</span><small id="countryTotal" style="color:var(--mut)"></small></h2>
+      <div id="countries" class="countryList"></div>
+    </div>
+  </div>
+
+  <div id="appsSection">
+    <h2 style="font-size:17px;margin:0 0 12px">🎮 كل التطبيقات والألعاب (اضغط على أي لعبة للتفاصيل)</h2>
+    <div id="appsGrid" class="appsGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>⚡ سجل اللاعبين اللحظي (آخر 40 جلسة)</span><small style="color:var(--mut)">يتحدث تلقائياً كل 10 ثوانٍ</small></h2>
+    <div id="feed" class="feed"></div>
+  </div>
+</div>
+
+<dialog id="finModal">
+  <h3 style="margin:0 0 12px">💰 تسجيل أرباح AdMob وإنفاق Google Ads</h3>
+  <div class="form">
+    <label>اللعبة / التطبيق<select id="fApp"></select></label>
+    <div class="pair">
+      <label>التاريخ<input id="fDay" type="date"></label>
+      <label>العملة<select id="fCur"><option value="TRY">TRY (ليرة)</option><option value="USD">USD ($)</option></select></label>
+    </div>
+    <div class="pair">
+      <label>أرباح Rewarded (مكافأة)<input id="fRew" type="number" step="0.01" min="0" value="0"></label>
+      <label>أرباح Interstitial (بيني)<input id="fInt" type="number" step="0.01" min="0" value="0"></label>
+    </div>
+    <div class="pair">
+      <label>أرباح Banner (بانر)<input id="fBan" type="number" step="0.01" min="0" value="0"></label>
+      <label>إجمالي أرباح AdMob (اختياري)<input id="fTot" type="number" step="0.01" min="0" placeholder="يُجمع تلقائياً"></label>
+    </div>
+    <div class="pair">
+      <label>إنفاق Google Ads اليوم<input id="fSpend" type="number" step="0.01" min="0" value="0"></label>
+      <label>نقرات Google Ads<input id="fClicks" type="number" step="1" min="0" value="0"></label>
+    </div>
+    <div class="pair" style="margin-top:8px">
+      <button class="btn primary" onclick="saveFinance()">حفظ البيانات</button>
+      <button class="btn" onclick="document.getElementById('finModal').close()">إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const C_NAMES={IN:'الهند',TR:'تركيا',SA:'السعودية',EG:'مصر',AE:'الإمارات',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',FR:'فرنسا',BR:'البرازيل',PK:'باكستان',ID:'إندونيسيا',IQ:'العراق',JO:'الأردن',KW:'الكويت',QA:'قطر',MA:'المغرب',DZ:'الجزائر',SY:'سوريا',LB:'لبنان',RU:'روسيا',PH:'الفلبين',MX:'المكسيك',ES:'إسبانيا',IT:'إيطاليا',CA:'كندا',XX:'غير معروف'};
+const flag=c=>c&&c.length===2&&c!=='XX'?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'🌐';
+const cLabel=c=>flag(c)+' '+(C_NAMES[c]||c||'غير معروف');
+const fmtDur=s=>{s=Math.round(s||0);if(s<60)return s+' ث';const m=Math.floor(s/60),r=s%60;return m+' دق '+(r?r+' ث':'');};
+const ago=ms=>{const s=Math.max(1,Math.floor((Date.now()-ms)/1000));if(s<60)return 'قبل '+s+' ث';if(s<3600)return 'قبل '+Math.floor(s/60)+' دق';return 'قبل '+Math.floor(s/3600)+' س';};
+
+let key=localStorage.getItem('vora_dash_key')||'Vora2026', range='today', appFilter='all', lastData=null;
+
+function setRange(r,el){
+  range=r;
+  document.querySelectorAll('[data-range]').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  load();
+}
+function setApp(id){ appFilter=id; load(); }
+
+async function login(){
+  key=document.getElementById('keyInput').value.trim();
+  localStorage.setItem('vora_dash_key',key);
+  document.getElementById('gateErr').textContent='';
+  await load();
+}
+
+async function load(){
+  try{
+    const res=await fetch(`/api/stats?range=${range}&app=${appFilter}`,{headers:{'X-Vora-Key':key}});
+    if(res.status===401){
+      document.getElementById('gate').hidden=false;
+      document.getElementById('gateErr').textContent='كلمة السر غير صحيحة';
+      return;
+    }
+    const d=await res.json();
+    if(!d.ok) throw new Error(d.error||'error');
+    document.getElementById('gate').hidden=true;
+    lastData=d;
+    render(d);
+  }catch(e){
+    document.getElementById('lastUp').textContent='خطأ في الاتصال: '+e.message;
+  }
+}
+
+function render(d){
+  const t=d.totals;
+  document.getElementById('lastUp').textContent=`آخر تحديث: ${new Date(d.serverTime).toLocaleTimeString('ar')} · (${d.fromDay}${d.toDay!==d.fromDay?' → '+d.toDay:''})`;
+
+  // App selector pills
+  const totalOpensAll=d.apps.reduce((s,a)=>s+a.opens,0);
+  const totalOnAll=d.apps.reduce((s,a)=>s+a.onlineNow,0);
+  document.getElementById('appPills').innerHTML=
+    `<button class="pill ${appFilter==='all'?'active':''}" onclick="setApp('all')">🌐 الكل (المجمل) ${totalOnAll?`<b class="on">🟢 ${totalOnAll}</b>`:''} <b>${totalOpensAll}</b></button>`+
+    d.apps.map(a=>`<button class="pill ${appFilter===a.id?'active':''}" onclick="setApp('${a.id}')">${a.icon} ${a.name.split(':')[0].split(' - ')[0]} ${a.onlineNow?`<b class="on">🟢 ${a.onlineNow}</b>`:''} <b>${a.opens}</b></button>`).join('');
+
+  // Hero KPIs
+  const quickPct=t.opens?Math.round(t.quickExit/t.opens*100):0;
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi green"><small>🟢 يلعبون الآن (مباشر)</small><strong>${t.onlineNow}</strong><span class="sub">تحديث لحظي كل 10 ثوانٍ</span></div>
+    <div class="kpi sky"><small>🆕 تثبيتات حقيقية (فورية)</small><strong>${t.realInstalls}</strong><span class="sub">أول فتح حقيقي للجهاز (أسرع من Play Console)</span></div>
+    <div class="kpi"><small>👥 إجمالي الفتحات</small><strong>${t.opens}</strong><span class="sub">مستخدمين فريدين: ${t.uniqueUsers} · مراحل منجزة: ${t.levelsDone}</span></div>
+    <div class="kpi ${quickPct>=40?'red':'amb'}"><small>⏱ متوسط البقاء داخل التطبيق</small><strong>${fmtDur(t.avgDurSec)}</strong><span class="sub">⚡ إغلاق سريع (&lt;15 ث): ${t.quickExit} (${quickPct}%)</span></div>
+    <div class="kpi"><small>📺 إجمالي الإعلانات المشاهدة</small><strong>${t.totalAds}</strong><span class="sub">🏆 الأنجح: ${t.bestAd}</span></div>
+    <div class="kpi ${t.profit>=0?'green':'red'}"><small>💰 AdMob مقابل Google Ads</small><strong>${t.admobRev.toFixed(2)}</strong><span class="sub">إنفاق Ads: ${t.adsSpend.toFixed(2)} · تكلفة التثبيت: ${t.cpi?t.cpi.toFixed(2):'—'}</span></div>
+  `;
+
+  // Ad format breakdown
+  document.getElementById('bestAdBadge').textContent='🏆 الأنجح: '+t.bestAd;
+  const maxAd=Math.max(1,t.adReward,t.adInter,t.adBanner);
+  const rows=[
+    {name:'🎁 إعلانات المكافأة (Rewarded)',cnt:t.adReward,rev:t.admobReward,col:'#10b981'},
+    {name:'🎬 إعلانات بين المراحل (Interstitial)',cnt:t.adInter,rev:t.admobInter,col:'#8b5cf6'},
+    {name:'🪧 إعلانات البانر (Banner)',cnt:t.adBanner,rev:t.admobBanner,col:'#38bdf8'},
+  ];
+  document.getElementById('adBars').innerHTML=rows.map(r=>`
+    <div class="adRow">
+      <div class="adHead"><span>${r.name}</span><b>${r.cnt} مشاهدة ${r.rev?`· 💰 ${r.rev.toFixed(2)}`:''}</b></div>
+      <div class="bar"><i style="width:${Math.round(r.cnt/maxAd*100)}%;background:${r.col}"></i></div>
+    </div>`).join('');
+  document.getElementById('financeBox').innerHTML=
+    `صافي الربح المسجّل: <b style="color:${t.profit>=0?'#34d399':'#f87171'}">${t.profit>=0?'+':''}${t.profit.toFixed(2)}</b> · إجمالي أرباح AdMob: <b>${t.admobRev.toFixed(2)}</b> · إنفاق Google Ads: <b>${t.adsSpend.toFixed(2)}</b>`;
+
+  // Countries
+  document.getElementById('countryTotal').textContent=d.countries.length+' دولة';
+  document.getElementById('countries').innerHTML=d.countries.length
+    ? d.countries.map(c=>`<div class="cRow"><span>${cLabel(c.country)}</span><b>${c.count} فتح</b></div>`).join('')
+    : '<div class="empty">لا توجد زيارات مسجلة في هذه الفترة بعد</div>';
+
+  // Apps grid
+  document.getElementById('appsSection').hidden=appFilter!=='all';
+  document.getElementById('appsGrid').innerHTML=d.apps.map(a=>`
+    <div class="appCard ${a.opens===0?'zero':''}" onclick="setApp('${a.id}')">
+      <div class="appTop">
+        <div class="appName"><span class="ic">${a.icon}</span><div>${a.name}<div style="font-size:11px;color:var(--mut);font-weight:400">${a.track}</div></div></div>
+        ${a.onlineNow?`<span class="badge win">🟢 ${a.onlineNow} الآن</span>`:`<span class="badge ${a.track==='Production'?'prod':'test'}">${a.opens} اليوم</span>`}
+      </div>
+      <div class="miniStats">
+        <div><small>🆕 تثبيت جديد</small><b style="color:#38bdf8">${a.realInstalls}</b></div>
+        <div><small>⏱ متوسط اللعب</small><b>${fmtDur(a.avgDurSec)}</b></div>
+        <div><small>⚡ قفل فوراً</small><b style="color:${a.quickExit?'#f87171':'inherit'}">${a.quickExit}</b></div>
+      </div>
+      <div class="miniStats">
+        <div><small>📺 الإعلانات</small><b>${a.totalAds}</b></div>
+        <div><small>🏆 الأنجح</small><b style="color:#34d399">${a.bestAd}</b></div>
+        <div><small>🏁 مراحل</small><b>${a.levelsDone}</b></div>
+      </div>
+      <div class="metaRow">
+        ${a.topCountries.length?a.topCountries.map(c=>`<span>${flag(c.country)} ${C_NAMES[c.country]||c.country} (${c.count})</span>`).join(' · '):'<span>لا زيارات بعد</span>'}
+      </div>
+      ${(a.admobRev||a.adsSpend)?`<div class="metaRow" style="border-top:1px solid var(--line);padding-top:8px">💰 AdMob: <b>${a.admobRev} ${a.currency}</b> · 📢 Ads: <b>${a.adsSpend}</b> ${a.cpi?`· CPI: <b>${a.cpi}</b>`:''}</div>`:''}
+    </div>`).join('');
+
+  // Live sessions feed
+  const appMap=Object.fromEntries(d.apps.map(a=>[a.id,a]));
+  document.getElementById('feed').innerHTML=d.liveSessions.length
+    ? d.liveSessions.map(s=>{
+        const m=appMap[s.app]||{icon:'🎮',name:s.app};
+        const st=s.status==='online'?'<span class="badge win">🟢 يلعب الآن</span>':s.status==='quick'?'<span class="badge quick">⚡ قفل فوراً</span>':'<span class="badge">⚪ أغلق</span>';
+        const adsTxt=(s.adReward+s.adInter+s.adBanner)>0?`📺 ${s.adReward+s.adInter+s.adBanner} إعلان (${s.adReward} مكافأة · ${s.adInter} بيني · ${s.adBanner} بانر)`:'بدون إعلانات';
+        return `<div class="feedRow ${s.status}">
+          <div>${st} ${s.isNew?'<span class="badge new">🆕 تثبيت جديد</span>':''} <b>${m.icon} ${m.name}</b> · ${cLabel(s.country)}${s.city?' ('+s.city+')':''}</div>
+          <div style="color:var(--mut)">⏱ ${fmtDur(s.durationSec)} · 🏁 ${s.levelsDone} مراحل · ${adsTxt} · <small>${ago(s.lastSeen)}</small></div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">بانتظار أول لاعب يفتح أحد التطبيقات المربوطة...</div>';
+}
+
+function openFinance(){
+  if(!lastData)return;
+  document.getElementById('fApp').innerHTML=lastData.apps.map(a=>`<option value="${a.id}" ${a.id===appFilter?'selected':''}>${a.icon} ${a.name}</option>`).join('');
+  document.getElementById('fDay').value=lastData.toDay;
+  document.getElementById('finModal').showModal();
+}
+
+async function saveFinance(){
+  const body={
+    app:document.getElementById('fApp').value,
+    day:document.getElementById('fDay').value,
+    currency:document.getElementById('fCur').value,
+    admobReward:+document.getElementById('fRew').value||0,
+    admobInter:+document.getElementById('fInt').value||0,
+    admobBanner:+document.getElementById('fBan').value||0,
+    admobRev:+document.getElementById('fTot').value||0,
+    adsSpend:+document.getElementById('fSpend').value||0,
+    adsClicks:+document.getElementById('fClicks').value||0,
+  };
+  await fetch('/api/finance',{method:'POST',headers:{'Content-Type':'application/json','X-Vora-Key':key},body:JSON.stringify(body)});
+  document.getElementById('finModal').close();
+  load();
+}
+
+load();
+setInterval(()=>{ if(!document.hidden) load(); }, 10000);
+</script>
+</body>
+</html>
