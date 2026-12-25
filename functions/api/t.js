@@ -1,3 +1,4 @@
+import { ensureSchema } from './_db.js';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -23,6 +24,7 @@ export async function onRequestPost({ request, env }) {
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
     }
+    await ensureSchema(db);
 
     const raw = await request.text();
     const b = JSON.parse(raw || '{}');

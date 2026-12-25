@@ -1,3 +1,4 @@
+import { ensureSchema } from './_db.js';
 const APPS = [
   { id: 'goat-dash', name: 'Goat Dash - Sheep Out', icon: '🐐', pkg: 'com.goatdash.farm.escape.puzzle', track: 'Production' },
   { id: 'egg-dash', name: 'Egg Dash', icon: '🥚', pkg: 'com.catchthecheese.game', track: 'Production' },
@@ -70,6 +71,7 @@ export async function onRequestGet({ request, env }) {
       headers: { ...CORS, 'Content-Type': 'application/json' },
     });
   }
+  await ensureSchema(db);
 
   const url = new URL(request.url);
   const range = url.searchParams.get('range') || 'today';
